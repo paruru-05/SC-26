@@ -18,11 +18,13 @@ class Omni:
         
     def move(self,Vx:float,Vy:float,power:int=25000,omega:int|float=0,brake:bool=True):
         speeds = [
-            ( Vx + Vy + omega) * power,
-            (-Vx + Vy - omega) * power,
-            (-Vx + Vy + omega) * power,
-            ( Vx + Vy - omega) * power
+            ( Vx + Vy - omega) * power,  # 1: そのまま
+            ( Vx - Vy - omega) * power,  # 2: 符号を反転 (-Vx + Vy + omega の逆)
+            ( Vx - Vy + omega) * power,  # 3: 符号を反転 (-Vx + Vy - omega の逆)
+            (-Vx - Vy - omega) * power   # 4: 符号を反転 ( Vx + Vy + omega の逆)
         ]
+
+
         if self.MOTOR_ENABLE:
             for i in range(4):
                 self.motor(self._ens[i],self._phs[i],speeds[i],brake)

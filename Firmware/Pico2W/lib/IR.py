@@ -2,9 +2,26 @@
 from machine import Pin as _Pin
 from machine import ADC as _ADC
 import math as _math
+import time as _time
 
 IR_ADC_A_RAW = _ADC(_Pin(28))
 IR_ADC_B_RAW = _ADC(_Pin(27))
+
+# ソフトウェアゲイン (ADC生値に乗算)。感度不足時に増やす (1=等倍)。
+# ハードウェア側の感度 (47kΩ 負荷抵抗) が本質なので、併せてハード改修も検討。
+IR_GAIN = 10
+
+# 1 チャンネルあたりのバーストサンプル数 (1.2 kHz 変調のピークを捕捉するため)
+# 100 サンプル ≒ 1ms で 1 周期以上をカバー。読み取り時間を短縮してループを滑らかに。
+IR_BURST = 100
+
+# 指数移動平均 (EMA) の係数。0.0=平滑化なし、0.7=強め。ノイズ低減用。
+# 追従性を優先してやや弱めに (0.4)。振動がひどい場合は 0.6 に戻す。
+IR_SMOOTH = 0.4
+
+# リングの取り付けオフセット (deg)。IR_1 (CH0) がロボット前方から何度ずれているか。
+# ボールを正面に置いて get_direction() の値を読み、その値をここに設定すると 0° 基準が合う。
+IR_HEADING_OFFSET = 0.0
 
 IR_S0 = _Pin(4, _Pin.OUT)
 IR_S1 = _Pin(5, _Pin.OUT)
@@ -31,10 +48,10 @@ class IR_RING:
         IR_EN.off()
 
     def enable(self):
-        IR_EN.on()
+        IR_EN.off()  # INH=Low -> MUX 有効
 
     def disable(self):
-        IR_EN.off()
+        IR_EN.on()   # INH=High -> MUX 無効
 
     def select_ch(self, ch: int):
         IR_S0.value(ch & 1)

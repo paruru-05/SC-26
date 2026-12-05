@@ -185,20 +185,33 @@ class _UARTBase:
                 if rx and rx[-1] == 0xA5:
                     rx[:] = b"\xA5"
                 else:
+<<<<<<< HEAD
                     rx.clear()
 
                 break
 
             if pos:
                 del rx[:pos]
+=======
+                    self._rx[:] = b""
+                break
+
+            if pos:
+                self._rx[:pos] = b""
+>>>>>>> 87473a7 (etc)
 
             if len(rx) < 4:
                 break
 
             frame_type = rx[2]
 
+<<<<<<< HEAD
             if frame_type >= len(_FRAME_LENGTHS):
                 del rx[0]
+=======
+            if frame_length is None:
+                self._rx[0:1] = b""
+>>>>>>> 87473a7 (etc)
                 continue
 
             frame_length = _FRAME_LENGTHS[frame_type]
@@ -222,7 +235,11 @@ class _UARTBase:
             )
 
             if received_crc != calculated_crc:
+<<<<<<< HEAD
                 del rx[0]
+=======
+                self._rx[0:1] = b""
+>>>>>>> 87473a7 (etc)
                 continue
 
             seq = rx[3]
@@ -257,7 +274,11 @@ class _UARTBase:
 
             packets.append((frame_type, seq, payload))
 
+<<<<<<< HEAD
             del rx[:frame_length]
+=======
+            self._rx[:frame_length] = b""
+>>>>>>> 87473a7 (etc)
 
         return packets
 
